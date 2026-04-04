@@ -1,0 +1,254 @@
+📍 الخطوات الصحيحة:
+
+🖥️ على السيرفر (Ubuntu) - مرة واحدة:
+الخطوة 1: تثبيت Mosquitto
+📂 المكان: Terminal على السيرفر (Ubuntu)
+bashsudo apt update
+sudo apt install mosquitto mosquitto-clients -y
+sudo systemctl start mosquitto
+sudo systemctl enable mosquitto
+✅ التحقق:
+bashsudo systemctl status mosquitto
+لازم يظهر: active (running) باللون الأخضر
+
+الخطوة 2: فتح Port الـ MQTT
+📂 المكان: Terminal على السيرفر (Ubuntu)
+bashsudo ufw allow 1883
+
+الخطوة 3: معرفة IP السيرفر
+📂 المكان: Terminal على السيرفر (Ubuntu)
+bashhostname -I
+النتيجة مثلاً: 192.168.1.100
+احفظ الرقم ده! 📝
+
+الخطوة 4: اختبار Mosquitto
+📂 المكان: Terminal على السيرفر (Ubuntu)
+bash# افتح terminal تاني واسمع:
+mosquitto_sub -h localhost -t "test" -v
+في terminal تاني على نفس السيرفر:
+bashmosquitto_pub -h localhost -t "test" -m "hello"
+✅ لازم تشوف: hello يظهر في Terminal الأول
+⚠️ خلي Terminal الأول شغال (اللي فيه mosquitto_sub) عشان تشوف الرسائل
+
+💻 على اللاب توب:
+الخطوة 5: تعديل IP في الكود
+📂 المكان: Visual Studio / VS Code على اللاب توب
+افتح ملف: Wearable Device/MQTT/MqttSubscriberService.cs
+🔍 دور على السطر ده (حوالين السطر 34):
+csharp.WithTcpServer("YOUR_UBUNTU_SERVER_IP", 1883)
+✏️ غيّره لـ:
+csharp.WithTcpServer("192.168.1.100", 1883)  // IP السيرفر اللي طلع عندك
+```
+
+**💾 احفظ الملف** (Ctrl + S)
+
+---
+
+### **الخطوة 6: إدخال البيانات في SQL Server**
+
+**📂 المكان:** SQL Server Management Studio على **اللاب توب**
+
+1. افتح SQL Server Management Studio
+2. Connect للـ Local Server
+3. اضغط **New Query**
+4. افتح ملف `TestData.sql` (موجود في مجلد المشروع)
+5. انسخ كل المحتوى والصقه في Query Window
+6. اضغط **Execute** (أو F5)
+
+**✅ لازم يظهر:**
+```
+✅ Doctors inserted successfully
+✅ Patients inserted successfully
+✅ Wearable Devices inserted successfully
+... إلخ
+
+الخطوة 7: تشغيل API
+📂 المكان: Terminal / Command Prompt على اللاب توب
+bashcd "Wearable Device"
+dotnet run
+```
+
+**✅ لازم يظهر:**
+```
+✅ Connected To MQTT Broker Successfully
+📡 Subscribed To sensors/#
+Now listening on: http://localhost:5000
+Now listening on: https://localhost:5001
+```
+
+**⚠️ خلي الـ Terminal ده شغال! متقفلوش!**
+
+---
+
+### **الخطوة 8: فتح Dashboard**
+
+**📂 المكان:** Browser (Chrome/Edge/Firefox) على **اللاب توب**
+
+في شريط العنوان اكتب:
+```
+http://localhost:5000/patient-dashboard.html
+```
+
+---
+
+### **الخطوة 9: الاتصال بـ SignalR**
+
+**📂 المكان:** الصفحة اللي فتحت على **اللاب توب**
+
+في الصفحة هتلاقي:
+```
+┌──────────────────────────────────────┐
+│  رقم المريض:  [   1    ]           │
+│  عنوان الخادم:                       │
+│  [http://localhost:5000]            │
+│  [اتصال]                            │
+└──────────────────────────────────────┘
+```
+
+**✏️ اعمل الآتي:**
+1. رقم المريض: اكتب `1`
+2. عنوان الخادم: خليه `http://localhost:5000` (زي ما هو)
+3. اضغط زرار **اتصال**
+
+**✅ لازم يظهر:**
+```
+✅ متصل
+
+الخطوة 10: إرسال قراءة تجريبية
+📂 المكان: Terminal / Command Prompt على اللاب توب (terminal جديد)
+bashmosquitto_pub -h 192.168.1.100 -t "sensors/test" -m "{\"sensor_id\": 1, \"reading\": 75.0, \"time\": \"2024-02-15T10:00:00\"}"
+```
+
+**⚠️ ملاحظة:** لو على Windows استخدم double quotes بالطريقة دي
+
+**✅ لازم تشوف:**
+- في Terminal السيرفر (اللي فيه mosquitto_sub): الرسالة توصل
+- في Terminal اللاب توب (اللي فيه API): `📩 Message Received`
+- في Dashboard على Browser: القراءة تظهر **فوراً**:
+```
+┌─────────────────────┐
+│ Heart Rate          │
+│ 75.0 bpm           │
+│ آخر تحديث: الآن     │
+└─────────────────────┘
+
+الخطوة 11: إرسال قراءة تسبب Alert
+📂 المكان: Terminal على اللاب توب
+bashmosquitto_pub -h 192.168.1.100 -t "sensors/alert" -m "{\"sensor_id\": 1, \"reading\": 125.0, \"time\": \"2024-02-15T11:00:00\"}"
+```
+
+**✅ لازم تشوف:**
+- القراءة تظهر بـ **لون أحمر**
+- يظهر **تنبيه** في قسم Alerts:
+```
+🚨 Heart Rate - مرتفع
+القيمة: 125.00 | المدى الطبيعي: 60 - 100
+```
+
+---
+
+## 🔄 الـ Flow الصحيح:
+```
+💻 اللاب توب (Terminal)
+    ↓ mosquitto_pub
+🖥️ السيرفر Ubuntu (Mosquitto)
+    Port: 1883
+    IP: 192.168.1.100
+    ↓ MQTT Message
+💻 اللاب توب (API)
+    يستقبل من Mosquitto
+    ↓
+💾 اللاب توب (SQL Server)
+    يحفظ القراءة
+    ↓
+📡 اللاب توب (SignalR Hub)
+    Port: 5000
+    ↓
+🌐 اللاب توب (Browser)
+    Dashboard يعرض فوراً! ✨
+
+📊 جدول توضيحي محدث:
+الخطوةالمكانالجهازالأمر/الفعل1Terminal🖥️ السيرفرsudo apt install mosquitto2Terminal🖥️ السيرفرsudo ufw allow 18833Terminal🖥️ السيرفرhostname -I ← احفظ IP4Terminal🖥️ السيرفرmosquitto_sub -h localhost -t "test"5VS Code💻 اللاب توبعدّل MqttSubscriberService.cs6SQL Studio💻 اللاب توبExecute TestData.sql7Terminal💻 اللاب توبdotnet run8Browser💻 اللاب توبفتح http://localhost:5000/patient-dashboard.html9Browser💻 اللاب توبPatient ID: 1, Server: localhost:5000, اضغط "اتصال"10Terminal💻 اللاب توبmosquitto_pub -h 192.168.1.100 ...
+
+🎯 ملخص سريع:
+🖥️ السيرفر (Ubuntu) - مرة واحدة:
+bash# 1. تثبيت وتشغيل
+sudo apt install mosquitto mosquitto-clients -y
+sudo systemctl start mosquitto
+sudo ufw allow 1883
+
+# 2. معرفة IP
+hostname -I   # احفظ الرقم (مثلاً: 192.168.1.100)
+
+# 3. اسمع على الرسائل (للاختبار)
+mosquitto_sub -h localhost -t "sensors/#" -v
+# خليه شغال عشان تشوف الرسائل
+💻 اللاب توب:
+bash# 1. عدّل الكود (Visual Studio)
+# في MqttSubscriberService.cs غيّر:
+.WithTcpServer("192.168.1.100", 1883)
+
+# 2. SQL Server - Execute TestData.sql
+
+# 3. شغّل API
+cd "Wearable Device"
+dotnet run
+# خليه شغال!
+
+# 4. افتح Browser
+http://localhost:5000/patient-dashboard.html
+
+# 5. في الصفحة:
+Patient ID: 1
+Server URL: http://localhost:5000
+اضغط: اتصال
+
+# 6. Terminal جديد - أرسل قراءة:
+mosquitto_pub -h 192.168.1.100 -t "sensors/test" -m "{\"sensor_id\": 1, \"reading\": 75.0, \"time\": \"2024-02-15T10:00:00\"}"
+
+# 7. شاهد القراءة في Dashboard!
+
+🐛 استكشاف الأخطاء:
+❌ مشكلة: API مش قادر يتصل بـ Mosquitto
+📂 على اللاب توب - Terminal:
+bash# اختبر الاتصال بالـ Mosquitto
+mosquitto_sub -h 192.168.1.100 -t "test" -v
+📂 على السيرفر:
+bashmosquitto_pub -h localhost -t "test" -m "hello"
+```
+
+**لو وصلت** → Mosquitto شغال  
+**لو مااوصلتش** → Port 1883 مبلوك على السيرفر
+
+---
+
+### ❌ **مشكلة: Dashboard شغال بس مش بيستقبل قراءات**
+
+**📂 تحقق من Logs:**
+
+في Terminal اللاب توب (اللي فيه `dotnet run`) لازم تشوف:
+```
+✅ Connected To MQTT Broker Successfully
+📡 Subscribed To sensors/#
+📩 Message Received: {"sensor_id": 1, ...}
+💾 Saved To Database Successfully
+لو مش شايف Message Received → المشكلة في MQTT Connection
+
+✅ Checklist النهائي:
+على السيرفر (Ubuntu):
+
+ Mosquitto مثبت وشغال (systemctl status mosquitto)
+ Port 1883 مفتوح (sudo ufw allow 1883)
+ IP السيرفر معروف ومحفوظ (hostname -I)
+ Terminal شغال فيه mosquitto_sub للمراقبة
+
+على اللاب توب:
+
+ IP السيرفر متحط في MqttSubscriberService.cs
+ SQL Database فيها البيانات (TestData.sql اتنفذ)
+ API شغال (dotnet run) والـ logs بتظهر الاتصال
+ Dashboard مفتوح (localhost:5000/patient-dashboard.html)
+ Status في Dashboard بيقول "متصل"
+ تقدر ترسل MQTT من Terminal
+ القراءات بتظهر في Dashboard
+

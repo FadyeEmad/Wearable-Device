@@ -1,0 +1,43 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36401.2
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Wearable Device", "Wearable Device\Wearable Device.csproj", "{6CEDE88D-DAB9-4430-93DF-12E913FAD8E4}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Device.Core", "Device.Core\Device.Core.csproj", "{A5179D79-F20C-4A16-8992-282FE3E591FD}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Device.Repository", "Device.Repository\Device.Repository.csproj", "{8D39A836-CA54-40ED-938E-604BF8392908}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Device.Service", "Device.Service\Device.Service.csproj", "{EA190445-0B66-42B8-82F3-33E11A6F0453}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{6CEDE88D-DAB9-4430-93DF-12E913FAD8E4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6CEDE88D-DAB9-4430-93DF-12E913FAD8E4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6CEDE88D-DAB9-4430-93DF-12E913FAD8E4}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6CEDE88D-DAB9-4430-93DF-12E913FAD8E4}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A5179D79-F20C-4A16-8992-282FE3E591FD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A5179D79-F20C-4A16-8992-282FE3E591FD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A5179D79-F20C-4A16-8992-282FE3E591FD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A5179D79-F20C-4A16-8992-282FE3E591FD}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8D39A836-CA54-40ED-938E-604BF8392908}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8D39A836-CA54-40ED-938E-604BF8392908}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8D39A836-CA54-40ED-938E-604BF8392908}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8D39A836-CA54-40ED-938E-604BF8392908}.Release|Any CPU.Build.0 = Release|Any CPU
+		{EA190445-0B66-42B8-82F3-33E11A6F0453}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{EA190445-0B66-42B8-82F3-33E11A6F0453}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{EA190445-0B66-42B8-82F3-33E11A6F0453}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{EA190445-0B66-42B8-82F3-33E11A6F0453}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {9DB5FEC4-9BD0-4622-911A-11C9F208395E}
+	EndGlobalSection
+EndGlobal
