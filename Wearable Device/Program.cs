@@ -83,18 +83,19 @@ namespace Wearable_Device
                 options.AddPolicy("AdminOnly", policy => policy.RequireRole("Admin"));
                 options.AddPolicy("PatientOrDoctor", policy => policy.RequireRole("Patient", "Doctor", "Admin"));
             });
-            
+
             // ==================== CORS ====================
             webApplicationBuilder.Services.AddCors(options =>
             {
-                options.AddPolicy("AllowAll", builder =>
-                {
-                    builder.AllowAnyOrigin()
-                           .AllowAnyMethod()
-                           .AllowAnyHeader();
-                });
+                options.AddPolicy("AllowAll",
+                    policy =>
+                    {
+                        policy.AllowAnyOrigin()
+                              .AllowAnyMethod()
+                              .AllowAnyHeader();
+                    });
             });
-            
+
             // ==================== SignalR ====================
             webApplicationBuilder.Services.AddSignalR();
             
@@ -158,8 +159,8 @@ namespace Wearable_Device
             webApplicationBuilder.Services.AddHostedService<DataCleanupService>();
 
             #endregion
-
             var app = webApplicationBuilder.Build();
+            app.UseCors("AllowAll");
 
             #region Configure Middleware Pipeline
             
@@ -175,7 +176,7 @@ namespace Wearable_Device
             }
 
             // ==================== HTTPS Redirection ====================
-            app.UseHttpsRedirection();
+            //app.UseHttpsRedirection();
 
             // ==================== Static Files ====================
             app.UseDefaultFiles();

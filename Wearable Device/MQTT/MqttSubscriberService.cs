@@ -33,7 +33,7 @@ public class MqttSubscriberService : BackgroundService
         _client = factory.CreateMqttClient();
 
         var options = new MqttClientOptionsBuilder()
-            .WithTcpServer("YOUR_UBUNTU_SERVER_IP", 1883)
+            .WithTcpServer("localhost", 1883)
             .Build();
 
         // when connect 

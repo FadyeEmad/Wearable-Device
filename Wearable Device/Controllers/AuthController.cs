@@ -2,6 +2,7 @@ using Device.Core.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
+using Wearable_Device.DTOs;
 
 namespace Wearable_Device.Controllers
 {
@@ -126,10 +127,5 @@ namespace Wearable_Device.Controllers
         }
     }
     
-    // ==================== Request Models ====================
-    
-    public class RefreshTokenRequest
-    {
-        public string RefreshToken { get; set; }
-    }
+ 
 }

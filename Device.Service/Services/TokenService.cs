@@ -3,18 +3,14 @@ using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using Device.Core.Models;
+using Device.Core.Services;
 using Device.Core.Settings;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 
 namespace Device.Service.Services
 {
-    public interface ITokenService
-    {
-        string GenerateAccessToken(User user);
-        string GenerateRefreshToken();
-        ClaimsPrincipal GetPrincipalFromExpiredToken(string token);
-    }
+
     
     public class TokenService : ITokenService
     {

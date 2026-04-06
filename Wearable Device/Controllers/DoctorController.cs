@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Talabat.Core.Repositories_and_Contracts;
+using Wearable_Device.Helpers;
 
 namespace Wearable_Device.Controllers
 {
@@ -33,7 +34,7 @@ namespace Wearable_Device.Controllers
         [HttpGet("{id}")]
         public async Task<IActionResult> GetDoctor(int id)
         {
-            if (!await CanAccessDoctor(id))
+            if (!await AuthorizationHelper.CanAccessDoctor(User, id))
                 return Forbid();
 
             var doctor = await _context.Doctor
@@ -66,7 +67,7 @@ namespace Wearable_Device.Controllers
         [HttpGet("{id}/patients")]
         public async Task<IActionResult> GetDoctorPatients(int id)
         {
-            if (!await CanAccessDoctor(id))
+            if (!await AuthorizationHelper.CanAccessDoctor(User, id))
                 return Forbid();
 
             var patients = await _context.Patients
@@ -125,7 +126,7 @@ namespace Wearable_Device.Controllers
             [FromQuery] int? sensorId,
             [FromQuery] int limit = 100)
         {
-            if (!await CanAccessDoctor(doctorId))
+            if (!await AuthorizationHelper.CanAccessDoctor(User, doctorId))
                 return Forbid();
 
             var patient = await _context.Patients.FindAsync(patientId);
@@ -187,7 +188,7 @@ namespace Wearable_Device.Controllers
             int patientId, 
             [FromQuery] int limit = 50)
         {
-            if (!await CanAccessDoctor(doctorId))
+            if (!await AuthorizationHelper.CanAccessDoctor(User, doctorId))
                 return Forbid();
 
             var patient = await _context.Patients.FindAsync(patientId);
@@ -235,7 +236,7 @@ namespace Wearable_Device.Controllers
             [FromQuery] int limit = 100,
             [FromQuery] int hours = 24)
         {
-            if (!await CanAccessDoctor(id))
+            if (!await AuthorizationHelper.CanAccessDoctor(User, id))
                 return Forbid();
 
             var cutoffTime = DateTime.UtcNow.AddHours(-hours);
@@ -295,7 +296,7 @@ namespace Wearable_Device.Controllers
         [HttpGet("{id}/stats")]
         public async Task<IActionResult> GetDoctorStats(int id)
         {
-            if (!await CanAccessDoctor(id))
+            if (!await AuthorizationHelper.CanAccessDoctor(User, id))
                 return Forbid();
 
             var stats = new
@@ -339,7 +340,7 @@ namespace Wearable_Device.Controllers
         [HttpGet("{id}/priority-patients")]
         public async Task<IActionResult> GetPriorityPatients(int id, [FromQuery] int alertThreshold = 3)
         {
-            if (!await CanAccessDoctor(id))
+            if (!await AuthorizationHelper.CanAccessDoctor(User, id))
                 return Forbid();
 
             var priorityPatients = await _context.Patients
@@ -380,27 +381,5 @@ namespace Wearable_Device.Controllers
                 patients = priorityPatients 
             });
         }
-
-        #region Authorization Helper
-
-        private async Task<bool> CanAccessDoctor(int doctorId)
-        {
-            var userRole = User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value;
-            
-            // Admin can access everything
-            if (userRole == "Admin")
-                return true;
-            
-            // Doctor can only access their own data
-            if (userRole == "Doctor")
-            {
-                var userDoctorId = User.FindFirst("DoctorId")?.Value;
-                return userDoctorId == doctorId.ToString();
-            }
-            
-            return false;
-        }
-
-        #endregion
     }
 }

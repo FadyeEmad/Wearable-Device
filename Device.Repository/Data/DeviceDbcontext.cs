@@ -24,7 +24,7 @@ namespace Device.Repository.Data
         public DbSet<SensorConfig> SensorConfigs { get; set; }
         public DbSet<Sensor> Sensors { get; set; }
         
-        public DbSet<WearableDevice> Device { get; set; }
+        public DbSet<WearableDevice> WearableDevice { get; set; }
 
         public DbSet<Doctor> Doctor { get; set; }
 

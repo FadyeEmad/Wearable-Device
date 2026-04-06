@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Talabat.Core.Repositories_and_Contracts;
 using Device.Repository.Data;
+using Wearable_Device.Helpers;
 
 namespace Wearable_Device.Controllers
 {
@@ -33,7 +34,7 @@ namespace Wearable_Device.Controllers
         [HttpGet("{id}")]
         public async Task<IActionResult> GetPatient(int id)
         {
-            if (!await CanAccessPatient(id))
+            if (!await AuthorizationHelper.CanAccessPatient(User, id, _context))
                 return Forbid();
 
             var patient = await _context.Patients
@@ -83,7 +84,7 @@ namespace Wearable_Device.Controllers
         [HttpGet("{id}/doctor")]
         public async Task<IActionResult> GetPatientDoctor(int id)
         {
-            if (!await CanAccessPatient(id))
+            if (!await AuthorizationHelper.CanAccessPatient(User, id, _context))
                 return Forbid();
 
             var patient = await _context.Patients
@@ -119,7 +120,7 @@ namespace Wearable_Device.Controllers
             [FromQuery] int? sensorId,
             [FromQuery] int limit = 100)
         {
-            if (!await CanAccessPatient(id))
+            if (!await AuthorizationHelper.CanAccessPatient(User, id, _context))
                 return Forbid();
 
             var query = _context.SensorReadings
@@ -177,10 +178,10 @@ namespace Wearable_Device.Controllers
         [HttpGet("{id}/latest-readings")]
         public async Task<IActionResult> GetLatestReadings(int id)
         {
-            if (!await CanAccessPatient(id))
+            if (!await AuthorizationHelper.CanAccessPatient(User, id, _context))
                 return Forbid();
 
-            var device = await _context.Device
+            var device = await _context.WearableDevice
                 .FirstOrDefaultAsync(d => d.PatientId == id);
 
             if (device == null)
@@ -251,7 +252,7 @@ namespace Wearable_Device.Controllers
             [FromQuery] int limit = 50,
             [FromQuery] string type = null)
         {
-            if (!await CanAccessPatient(id))
+            if (!await AuthorizationHelper.CanAccessPatient(User, id, _context))
                 return Forbid();
 
             var query = _context.Alerts
@@ -295,10 +296,10 @@ namespace Wearable_Device.Controllers
         [HttpGet("{id}/device")]
         public async Task<IActionResult> GetPatientDevice(int id)
         {
-            if (!await CanAccessPatient(id))
+            if (!await AuthorizationHelper.CanAccessPatient(User, id, _context))
                 return Forbid();
 
-            var device = await _context.Device
+            var device = await _context.WearableDevice
                 .Include(d => d.Sensors)
                     .ThenInclude(s => s.SensorConfigs)
                 .FirstOrDefaultAsync(d => d.PatientId == id);
@@ -342,7 +343,7 @@ namespace Wearable_Device.Controllers
         [HttpGet("{id}/stats")]
         public async Task<IActionResult> GetPatientStats(int id)
         {
-            if (!await CanAccessPatient(id))
+            if (!await AuthorizationHelper.CanAccessPatient(User, id, _context))
                 return Forbid();
 
             var stats = new
@@ -373,37 +374,5 @@ namespace Wearable_Device.Controllers
             return Ok(stats);
         }
 
-        #region Authorization Helper
-
-        private async Task<bool> CanAccessPatient(int patientId)
-        {
-            var userRole = User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value;
-            
-            // Admin can access everything
-            if (userRole == "Admin")
-                return true;
-            
-            // Patient can only access their own data
-            if (userRole == "Patient")
-            {
-                var userPatientId = User.FindFirst("PatientId")?.Value;
-                return userPatientId == patientId.ToString();
-            }
-            
-            // Doctor can access their patients
-            if (userRole == "Doctor")
-            {
-                var userDoctorId = User.FindFirst("DoctorId")?.Value;
-                if (string.IsNullOrEmpty(userDoctorId))
-                    return false;
-                
-                var patient = await _context.Patients.FindAsync(patientId);
-                return patient?.DoctorId.ToString() == userDoctorId;
-            }
-            
-            return false;
-        }
-
-        #endregion
     }
 }

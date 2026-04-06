@@ -1,10 +1,12 @@
-using Device.Core.Models;
+﻿using Device.Core.Models;
 using Device.Repository.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Cryptography;
 using System.Text;
+using Wearable_Device.DTOs;
+using Wearable_Device.Helpers;
 
 namespace Wearable_Device.Controllers
 {
@@ -14,14 +16,14 @@ namespace Wearable_Device.Controllers
     public class AdminController : ControllerBase
     {
         private readonly DeviceDbcontext _context;
-        
+
         public AdminController(DeviceDbcontext context)
         {
             _context = context;
         }
-        
+
         #region User Management
-        
+
         /// <summary>
         /// Get all users pending approval
         /// </summary>
@@ -46,14 +48,14 @@ namespace Wearable_Device.Controllers
                     SupervisorName = u.SupervisorId.HasValue ? u.Supervisor.Name : null
                 })
                 .ToListAsync();
-            
-            return Ok(new 
-            { 
+
+            return Ok(new
+            {
                 count = pendingUsers.Count,
-                users = pendingUsers 
+                users = pendingUsers
             });
         }
-        
+
         /// <summary>
         /// Get all users with optional role filter
         /// </summary>
@@ -61,10 +63,10 @@ namespace Wearable_Device.Controllers
         public async Task<IActionResult> GetAllUsers([FromQuery] string role = null)
         {
             var query = _context.Users.AsQueryable();
-            
+
             if (!string.IsNullOrEmpty(role))
                 query = query.Where(u => u.Role == role);
-            
+
             var users = await query
                 .OrderByDescending(u => u.CreatedAt)
                 .Select(u => new
@@ -85,16 +87,16 @@ namespace Wearable_Device.Controllers
                     SupervisorName = u.SupervisorId.HasValue ? u.Supervisor.Name : null
                 })
                 .ToListAsync();
-            
-            return Ok(new 
-            { 
+
+            return Ok(new
+            {
                 count = users.Count,
                 activeCount = users.Count(u => u.IsActive),
                 inactiveCount = users.Count(u => !u.IsActive),
-                users = users 
+                users = users
             });
         }
-        
+
         /// <summary>
         /// Approve a pending user account
         /// </summary>
@@ -102,35 +104,35 @@ namespace Wearable_Device.Controllers
         public async Task<IActionResult> ApproveUser(int id)
         {
             var user = await _context.Users.FindAsync(id);
-            
+
             if (user == null)
                 return NotFound(new { message = "User not found" });
-            
+
             if (user.IsActive)
                 return BadRequest(new { message = "User is already active" });
-            
+
             user.IsActive = true;
             user.ApprovedAt = DateTime.UtcNow;
-            user.ApprovedBy = GetCurrentUserId();
+            user.ApprovedBy = AuthorizationHelper.GetCurrentUserId(User);
             user.UpdatedAt = DateTime.UtcNow;
             user.UpdatedBy = User.Identity.Name;
-            
+
             await _context.SaveChangesAsync();
-            
-            return Ok(new 
-            { 
-                message = "User approved successfully", 
-                user = new 
-                { 
-                    user.Id, 
-                    user.Username, 
+
+            return Ok(new
+            {
+                message = "User approved successfully",
+                user = new
+                {
+                    user.Id,
+                    user.Username,
                     user.Email,
                     user.Role,
                     user.IsActive
-                } 
+                }
             });
         }
-        
+
         /// <summary>
         /// Reject and delete a pending user
         /// </summary>
@@ -138,58 +140,56 @@ namespace Wearable_Device.Controllers
         public async Task<IActionResult> RejectUser(int id)
         {
             var user = await _context.Users.FindAsync(id);
-            
+
             if (user == null)
                 return NotFound(new { message = "User not found" });
-            
+
             if (user.IsActive)
                 return BadRequest(new { message = "Cannot reject an active user. Use deactivate instead." });
-            
+
             var username = user.Username;
             var email = user.Email;
-            
+
             _context.Users.Remove(user);
             await _context.SaveChangesAsync();
-            
+
             return Ok(new { message = $"User '{username}' ({email}) rejected and deleted successfully" });
         }
-        
+
         /// <summary>
         /// Create a new user (auto-approved)
         /// </summary>
         [HttpPost("users")]
-        public async Task<IActionResult> CreateUser([FromBody] CreateUserRequest request)
+        public async Task<IActionResult> CreateUser([FromBody] CreateUserDto request)
         {
-            // Validate email uniqueness
             if (await _context.Users.AnyAsync(u => u.Email == request.Email))
                 return BadRequest(new { message = "Email already exists" });
-            
-            // Validate role-specific IDs
-            if (!ValidateRoleRequirements(request))
+
+            if (!AuthorizationHelper.ValidateRoleRequirements(request.Role, request.PatientId, request.DoctorId, request.SupervisorId))
                 return BadRequest(new { message = $"Invalid role configuration. {request.Role} role requires the corresponding ID." });
-            
+
             var user = new User
             {
                 Username = request.Username,
                 Email = request.Email,
-                PasswordHash = HashPassword(request.Password),
+                PasswordHash = PasswordHelper.Hash(request.Password),
                 Role = request.Role,
-                IsActive = true, // Admin-created users are auto-approved
+                IsActive = true,
                 ApprovedAt = DateTime.UtcNow,
-                ApprovedBy = GetCurrentUserId(),
+                ApprovedBy = AuthorizationHelper.GetCurrentUserId(User),
                 PatientId = request.PatientId,
                 DoctorId = request.DoctorId,
                 SupervisorId = request.SupervisorId,
                 CreatedBy = User.Identity.Name,
                 CreatedAt = DateTime.UtcNow
             };
-            
+
             _context.Users.Add(user);
             await _context.SaveChangesAsync();
-            
-            return Ok(new 
-            { 
-                message = "User created successfully", 
+
+            return Ok(new
+            {
+                message = "User created successfully",
                 userId = user.Id,
                 user = new
                 {
@@ -201,35 +201,34 @@ namespace Wearable_Device.Controllers
                 }
             });
         }
-        
+
         /// <summary>
         /// Update user role
         /// </summary>
         [HttpPut("users/{id}/role")]
-        public async Task<IActionResult> UpdateUserRole(int id, [FromBody] UpdateRoleRequest request)
+        public async Task<IActionResult> UpdateUserRole(int id, [FromBody] string Role)
         {
             var user = await _context.Users.FindAsync(id);
-            
+
             if (user == null)
                 return NotFound(new { message = "User not found" });
-            
-            // Prevent removing last admin
-            if (user.Role == "Admin" && request.Role != "Admin")
+
+            if (user.Role == "Admin" && Role != "Admin")
             {
                 var adminCount = await _context.Users.CountAsync(u => u.Role == "Admin" && u.IsActive);
                 if (adminCount <= 1)
                     return BadRequest(new { message = "Cannot change role of the last admin user" });
             }
-            
-            user.Role = request.Role;
+
+            user.Role = Role;
             user.UpdatedAt = DateTime.UtcNow;
             user.UpdatedBy = User.Identity.Name;
-            
+
             await _context.SaveChangesAsync();
-            
+
             return Ok(new { message = "User role updated successfully", newRole = user.Role });
         }
-        
+
         /// <summary>
         /// Delete a user
         /// </summary>
@@ -237,26 +236,25 @@ namespace Wearable_Device.Controllers
         public async Task<IActionResult> DeleteUser(int id)
         {
             var user = await _context.Users.FindAsync(id);
-            
+
             if (user == null)
                 return NotFound(new { message = "User not found" });
-            
-            // Prevent deleting last admin
+
             if (user.Role == "Admin")
             {
                 var adminCount = await _context.Users.CountAsync(u => u.Role == "Admin" && u.IsActive);
                 if (adminCount <= 1)
                     return BadRequest(new { message = "Cannot delete the last admin user" });
             }
-            
+
             var username = user.Username;
-            
+
             _context.Users.Remove(user);
             await _context.SaveChangesAsync();
-            
+
             return Ok(new { message = $"User '{username}' deleted successfully" });
         }
-        
+
         /// <summary>
         /// Deactivate a user account
         /// </summary>
@@ -264,30 +262,29 @@ namespace Wearable_Device.Controllers
         public async Task<IActionResult> DeactivateUser(int id)
         {
             var user = await _context.Users.FindAsync(id);
-            
+
             if (user == null)
                 return NotFound(new { message = "User not found" });
-            
+
             if (!user.IsActive)
                 return BadRequest(new { message = "User is already inactive" });
-            
-            // Prevent deactivating last admin
+
             if (user.Role == "Admin")
             {
                 var adminCount = await _context.Users.CountAsync(u => u.Role == "Admin" && u.IsActive);
                 if (adminCount <= 1)
                     return BadRequest(new { message = "Cannot deactivate the last admin user" });
             }
-            
+
             user.IsActive = false;
             user.UpdatedAt = DateTime.UtcNow;
             user.UpdatedBy = User.Identity.Name;
-            
+
             await _context.SaveChangesAsync();
-            
+
             return Ok(new { message = "User deactivated successfully" });
         }
-        
+
         /// <summary>
         /// Activate a user account
         /// </summary>
@@ -295,28 +292,28 @@ namespace Wearable_Device.Controllers
         public async Task<IActionResult> ActivateUser(int id)
         {
             var user = await _context.Users.FindAsync(id);
-            
+
             if (user == null)
                 return NotFound(new { message = "User not found" });
-            
+
             if (user.IsActive)
                 return BadRequest(new { message = "User is already active" });
-            
+
             user.IsActive = true;
             user.ApprovedAt = DateTime.UtcNow;
-            user.ApprovedBy = GetCurrentUserId();
+            user.ApprovedBy = AuthorizationHelper.GetCurrentUserId(User);
             user.UpdatedAt = DateTime.UtcNow;
             user.UpdatedBy = User.Identity.Name;
-            
+
             await _context.SaveChangesAsync();
-            
+
             return Ok(new { message = "User activated successfully" });
         }
-        
+
         #endregion
-        
+
         #region Sensor Management
-        
+
         /// <summary>
         /// Get all sensors in the system
         /// </summary>
@@ -354,53 +351,79 @@ namespace Wearable_Device.Controllers
                         .FirstOrDefault()
                 })
                 .ToListAsync();
-            
-            return Ok(new 
-            { 
+
+            return Ok(new
+            {
                 count = sensors.Count,
-                sensors = sensors 
+                sensors = sensors
             });
         }
-        
+
         /// <summary>
-        /// Create a new sensor
+        /// Create a new sensor.
+        /// ConfigurationProfile يتحدد تلقائياً على أساس عمر المريض:
+        /// عمر أقل من 60 → Standard Adult Profile (Id=1)
+        /// عمر 60 فأكثر → Elderly Profile (Id=2)
         /// </summary>
         [HttpPost("sensors")]
-        public async Task<IActionResult> CreateSensor([FromBody] CreateSensorRequest request)
+        public async Task<IActionResult> CreateSensor([FromBody] SensorDto request)
         {
-            // Validate device exists
-            var device = await _context.Device.FindAsync(request.DeviceId);
+            // تحقق إن الـ Device موجود
+            var device = await _context.WearableDevice
+                .Include(d => d.Patient)
+                .FirstOrDefaultAsync(d => d.Id == request.DeviceId);
+
             if (device == null)
                 return NotFound(new { message = "Device not found" });
-            
+
+            if (device.Patient == null)
+                return NotFound(new { message = "No patient linked to this device" });
+
             var sensor = new Sensor
             {
                 Name = request.Name,
                 Unit = request.Unit,
                 DeviceId = request.DeviceId
             };
-            
+
             _context.Sensors.Add(sensor);
             await _context.SaveChangesAsync();
-            
-            // Add sensor configuration if provided
+
+            // إضافة الـ SensorConfig لو في Min/Max Values
             if (request.MinValue.HasValue && request.MaxValue.HasValue)
             {
+                // اختيار الـ Profile بناءً على عمر المريض
+                // عمر < 60  → Standard Adult Profile  (Id = 1)
+                // عمر >= 60 → Elderly Profile          (Id = 2)
+                int profileId = device.Patient.Age >= 60 ? 2 : 1;
+
+                // تحقق إن الـ Profile موجود في الـ DB فعلاً
+                var profileExists = await _context.Set<ConfigurationProfile>()
+                    .AnyAsync(cp => cp.Id == profileId);
+
+                if (!profileExists)
+                    return BadRequest(new { message = $"ConfigurationProfile with Id={profileId} not found. Please seed the database first." });
+
                 var config = new SensorConfig
                 {
                     SensorId = sensor.Id,
                     MinValue = request.MinValue.Value,
-                    MaxValue = request.MaxValue.Value
+                    MaxValue = request.MaxValue.Value,
+                    ConfigurationProfileId = profileId
                 };
-                
+
                 _context.SensorConfigs.Add(config);
                 await _context.SaveChangesAsync();
             }
-            
-            return Ok(new 
-            { 
-                message = "Sensor created successfully", 
+
+            return Ok(new
+            {
+                message = "Sensor created successfully",
                 sensorId = sensor.Id,
+                patientAge = device.Patient.Age,
+                profileAssigned = request.MinValue.HasValue
+                    ? (device.Patient.Age >= 60 ? "Elderly Profile" : "Standard Adult Profile")
+                    : "No config provided",
                 sensor = new
                 {
                     sensor.Id,
@@ -410,24 +433,23 @@ namespace Wearable_Device.Controllers
                 }
             });
         }
-        
+
         /// <summary>
         /// Update sensor details
         /// </summary>
         [HttpPut("sensors/{id}")]
-        public async Task<IActionResult> UpdateSensor(int id, [FromBody] UpdateSensorRequest request)
+        public async Task<IActionResult> UpdateSensor(int id, [FromBody] SensorDto request)
         {
             var sensor = await _context.Sensors
                 .Include(s => s.SensorConfigs)
                 .FirstOrDefaultAsync(s => s.Id == id);
-            
+
             if (sensor == null)
                 return NotFound(new { message = "Sensor not found" });
-            
+
             sensor.Name = request.Name;
             sensor.Unit = request.Unit;
-            
-            // Update configuration if provided
+
             if (request.MinValue.HasValue && request.MaxValue.HasValue)
             {
                 var config = sensor.SensorConfigs.FirstOrDefault();
@@ -438,21 +460,29 @@ namespace Wearable_Device.Controllers
                 }
                 else
                 {
+                    // لو مفيش Config خالص نجيب عمر المريض عشان نحدد الـ Profile
+                    var device = await _context.WearableDevice
+                        .Include(d => d.Patient)
+                        .FirstOrDefaultAsync(d => d.Id == sensor.DeviceId);
+
+                    int profileId = (device?.Patient?.Age ?? 0) >= 60 ? 2 : 1;
+
                     var newConfig = new SensorConfig
                     {
                         SensorId = sensor.Id,
                         MinValue = request.MinValue.Value,
-                        MaxValue = request.MaxValue.Value
+                        MaxValue = request.MaxValue.Value,
+                        ConfigurationProfileId = profileId
                     };
                     _context.SensorConfigs.Add(newConfig);
                 }
             }
-            
+
             await _context.SaveChangesAsync();
-            
+
             return Ok(new { message = "Sensor updated successfully" });
         }
-        
+
         /// <summary>
         /// Delete a sensor
         /// </summary>
@@ -460,22 +490,22 @@ namespace Wearable_Device.Controllers
         public async Task<IActionResult> DeleteSensor(int id)
         {
             var sensor = await _context.Sensors.FindAsync(id);
-            
+
             if (sensor == null)
                 return NotFound(new { message = "Sensor not found" });
-            
+
             var sensorName = sensor.Name;
-            
+
             _context.Sensors.Remove(sensor);
             await _context.SaveChangesAsync();
-            
+
             return Ok(new { message = $"Sensor '{sensorName}' deleted successfully" });
         }
-        
+
         #endregion
-        
+
         #region System Statistics
-        
+
         /// <summary>
         /// Get comprehensive system statistics
         /// </summary>
@@ -505,9 +535,9 @@ namespace Wearable_Device.Controllers
                 },
                 Devices = new
                 {
-                    TotalDevices = await _context.Device.CountAsync(),
+                    TotalDevices = await _context.WearableDevice.CountAsync(),
                     TotalSensors = await _context.Sensors.CountAsync(),
-                    ActiveDevices = await _context.Device
+                    ActiveDevices = await _context.WearableDevice
                         .CountAsync(d => _context.SensorReadings
                             .Any(sr => sr.Sensor.DeviceId == d.Id && sr.TimeStamp >= DateTime.UtcNow.AddHours(-24)))
                 },
@@ -534,10 +564,10 @@ namespace Wearable_Device.Controllers
                         .CountAsync(a => a.AlertType == "LOW" && a.CreatedAt.Date == DateTime.Today)
                 }
             };
-            
+
             return Ok(stats);
         }
-        
+
         /// <summary>
         /// Get recent system activity
         /// </summary>
@@ -557,10 +587,10 @@ namespace Wearable_Device.Controllers
                     Details = $"{u.Username} ({u.Role}) logged in"
                 })
                 .ToListAsync();
-            
+
             var recentAlerts = await _context.Alerts
                 .Include(a => a.patient)
-                .Include(a => a.Sensor)
+                .Include(a => a.Sensor)   // ✅ تم التصحيح: كان .Include(a => a.SensorId) وده خطأ compile
                 .OrderByDescending(a => a.CreatedAt)
                 .Take(limit)
                 .Select(a => new
@@ -572,7 +602,7 @@ namespace Wearable_Device.Controllers
                     Details = $"{a.Sensor.Name}: {a.CurrentValue} ({a.AlertType})"
                 })
                 .ToListAsync();
-            
+
             var recentUsers = await _context.Users
                 .OrderByDescending(u => u.CreatedAt)
                 .Take(limit)
@@ -585,21 +615,21 @@ namespace Wearable_Device.Controllers
                     Details = $"New {u.Role} user registered: {u.Username}"
                 })
                 .ToListAsync();
-            
+
             var allActivity = recentLogins
                 .Concat(recentAlerts)
                 .Concat(recentUsers)
                 .OrderByDescending(a => a.Timestamp)
                 .Take(limit)
                 .ToList();
-            
-            return Ok(new 
-            { 
+
+            return Ok(new
+            {
                 count = allActivity.Count,
-                activity = allActivity 
+                activity = allActivity
             });
         }
-        
+
         /// <summary>
         /// Get critical alerts requiring attention
         /// </summary>
@@ -607,10 +637,13 @@ namespace Wearable_Device.Controllers
         public async Task<IActionResult> GetCriticalAlerts([FromQuery] int hours = 24)
         {
             var cutoffTime = DateTime.UtcNow.AddHours(-hours);
-            
+
+            // ✅ تم التصحيح: إزالة .Include(a => a.SensorId) اللي كانت بتعمل compile error
+            // لأن SensorId هو int مش navigation property
+            // الصح هو .Include(a => a.Sensor)
             var criticalAlerts = await _context.Alerts
                 .Include(a => a.patient)
-                .Include(a => a.SensorId)
+                .Include(a => a.Sensor)
                 .Where(a => a.CreatedAt >= cutoffTime)
                 .GroupBy(a => a.PatientId)
                 .Select(g => new
@@ -618,89 +651,27 @@ namespace Wearable_Device.Controllers
                     PatientId = g.Key,
                     PatientName = g.First().patient.Name,
                     AlertCount = g.Count(),
-                    LatestAlert = g.OrderByDescending(a => a.CreatedAt).First(),
+                    LatestAlertTime = g.Max(a => a.CreatedAt),
+                    HighAlertsCount = g.Count(a => a.AlertType == "HIGH"),
+                    LowAlertsCount = g.Count(a => a.AlertType == "LOW"),
                     AlertTypes = g.GroupBy(a => a.AlertType)
                         .Select(t => new { Type = t.Key, Count = t.Count() })
                         .ToList()
                 })
                 .OrderByDescending(x => x.AlertCount)
                 .ToListAsync();
-            
-            return Ok(new 
-            { 
+
+            return Ok(new
+            {
                 timeRange = $"Last {hours} hours",
                 patientsWithAlerts = criticalAlerts.Count,
                 totalAlerts = criticalAlerts.Sum(x => x.AlertCount),
                 patients = criticalAlerts
             });
         }
-        
+
         #endregion
+
         
-        #region Helper Methods
-        
-        private int GetCurrentUserId()
-        {
-            var userIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
-            return int.Parse(userIdClaim);
-        }
-        
-        private bool ValidateRoleRequirements(CreateUserRequest request)
-        {
-            return request.Role switch
-            {
-                "Patient" => request.PatientId.HasValue,
-                "Doctor" => request.DoctorId.HasValue,
-                "Supervisor" => request.SupervisorId.HasValue,
-                "Admin" => true,
-                _ => false
-            };
-        }
-        
-        private string HashPassword(string password)
-        {
-            using var sha256 = SHA256.Create();
-            var bytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(password));
-            return Convert.ToBase64String(bytes);
-        }
-        
-        #endregion
     }
-    
-    #region Request Models
-    
-    public class CreateUserRequest
-    {
-        public string Username { get; set; }
-        public string Email { get; set; }
-        public string Password { get; set; }
-        public string Role { get; set; }
-        public int? PatientId { get; set; }
-        public int? DoctorId { get; set; }
-        public int? SupervisorId { get; set; }
-    }
-    
-    public class UpdateRoleRequest
-    {
-        public string Role { get; set; }
-    }
-    
-    public class CreateSensorRequest
-    {
-        public string Name { get; set; }
-        public string Unit { get; set; }
-        public int DeviceId { get; set; }
-        public double? MinValue { get; set; }
-        public double? MaxValue { get; set; }
-    }
-    
-    public class UpdateSensorRequest
-    {
-        public string Name { get; set; }
-        public string Unit { get; set; }
-        public double? MinValue { get; set; }
-        public double? MaxValue { get; set; }
-    }
-    
-    #endregion
 }

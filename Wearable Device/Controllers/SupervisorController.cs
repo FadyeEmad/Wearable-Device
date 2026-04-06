@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Talabat.Core.Repositories_and_Contracts;
+using Wearable_Device.Helpers;
 
 namespace Wearable_Device.Controllers
 {
@@ -33,7 +34,7 @@ namespace Wearable_Device.Controllers
         [HttpGet("{id}")]
         public async Task<IActionResult> GetSupervisor(int id)
         {
-            if (!await CanAccessSupervisor(id))
+            if (!await AuthorizationHelper.CanAccessSupervisor(User, id))
                 return Forbid();
 
             var supervisor = await _context.Supervisor
@@ -70,7 +71,7 @@ namespace Wearable_Device.Controllers
         [HttpGet("{id}/patient")]
         public async Task<IActionResult> GetSupervisedPatient(int id)
         {
-            if (!await CanAccessSupervisor(id))
+            if (!await AuthorizationHelper.CanAccessSupervisor(User, id))
                 return Forbid();
 
             var supervisor = await _context.Supervisor
@@ -141,7 +142,7 @@ namespace Wearable_Device.Controllers
             [FromQuery] int? sensorId,
             [FromQuery] int limit = 100)
         {
-            if (!await CanAccessSupervisor(id))
+            if (!await AuthorizationHelper.CanAccessSupervisor(User, id))
                 return Forbid();
 
             var supervisor = await _context.Supervisor.FindAsync(id);
@@ -204,7 +205,7 @@ namespace Wearable_Device.Controllers
             [FromQuery] int limit = 50,
             [FromQuery] string type = null)
         {
-            if (!await CanAccessSupervisor(id))
+            if (!await AuthorizationHelper.CanAccessSupervisor(User, id))
                 return Forbid();
 
             var supervisor = await _context.Supervisor
@@ -260,7 +261,7 @@ namespace Wearable_Device.Controllers
         [HttpGet("{id}/patient-latest-readings")]
         public async Task<IActionResult> GetPatientLatestReadings(int id)
         {
-            if (!await CanAccessSupervisor(id))
+            if (!await AuthorizationHelper.CanAccessSupervisor(User, id))
                 return Forbid();
 
             var supervisor = await _context.Supervisor.FindAsync(id);
@@ -269,7 +270,7 @@ namespace Wearable_Device.Controllers
 
             var patientId = supervisor.PatientId;
 
-            var device = await _context.Device
+            var device = await _context.WearableDevice
                 .FirstOrDefaultAsync(d => d.PatientId == patientId);
 
             if (device == null)
@@ -338,7 +339,7 @@ namespace Wearable_Device.Controllers
         [HttpGet("{id}/patient-stats")]
         public async Task<IActionResult> GetPatientStats(int id)
         {
-            if (!await CanAccessSupervisor(id))
+            if (!await AuthorizationHelper.CanAccessSupervisor(User, id))
                 return Forbid();
 
             var supervisor = await _context.Supervisor.FindAsync(id);
@@ -377,27 +378,5 @@ namespace Wearable_Device.Controllers
 
             return Ok(stats);
         }
-
-        #region Authorization Helper
-
-        private async Task<bool> CanAccessSupervisor(int supervisorId)
-        {
-            var userRole = User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value;
-            
-            // Admin can access everything
-            if (userRole == "Admin")
-                return true;
-            
-            // Supervisor can only access their own data
-            if (userRole == "Supervisor")
-            {
-                var userSupervisorId = User.FindFirst("SupervisorId")?.Value;
-                return userSupervisorId == supervisorId.ToString();
-            }
-            
-            return false;
-        }
-
-        #endregion
     }
 }
