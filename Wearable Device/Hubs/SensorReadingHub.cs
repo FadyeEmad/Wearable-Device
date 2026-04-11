@@ -7,11 +7,11 @@ namespace Wearable_Device.Hubs
     [Authorize]
     public class SensorReadingHub : Hub
     {
-        /// <summary>
+ 
         /// ÇáãÑíÖ íÏÎá Úáì Group ÈÊÇÚÊå ÚÔÇä íÔæİ ŞÑÇÁÇÊå.
         /// ÈäÊÃßÏ Åä ÇáÜ PatientId İí ÇáÜ Token åæ äİÓ Çááí ÈíØáÈå¡
         /// ÚÔÇä ãÑíÖ ãÇíÔæİÔ ÈíÇäÇÊ ãÑíÖ ÊÇäí.
-        /// </summary>
+ 
         public async Task JoinPatientGroup(int patientId)
         {
             var userRole = Context.User?.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value;
@@ -32,10 +32,10 @@ namespace Wearable_Device.Hubs
             await Clients.Caller.SendAsync("Joined", $"Patient_{patientId}");
         }
 
-        /// <summary>
+ 
         /// ÇáØÈíÈ íÏÎá Úáì Group ÈÊÇÚÊå ÚÔÇä íÔæİ ŞÑÇÁÇÊ ãÑÖÇå.
         /// ÈäÊÃßÏ Åä ÇáÜ DoctorId İí ÇáÜ Token åæ äİÓ Çááí ÈíØáÈå.
-        /// </summary>
+ 
         public async Task JoinDoctorGroup(int doctorId)
         {
             var userRole = Context.User?.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value;
@@ -54,10 +54,10 @@ namespace Wearable_Device.Hubs
             await Clients.Caller.SendAsync("Joined", $"Doctor_{doctorId}");
         }
 
-        /// <summary>
+ 
         /// ÇáãÔÑİ íÏÎá Úáì Group ÈÊÇÚÊå ÚÔÇä íÔæİ ŞÑÇÁÇÊ ÇáãÑíÖ ÇáãÓÄæá Úäå.
         /// ÈäÊÃßÏ Åä ÇáÜ SupervisorId İí ÇáÜ Token åæ äİÓ Çááí ÈíØáÈå.
-        /// </summary>
+ 
         public async Task JoinSupervisorGroup(int supervisorId)
         {
             var userRole = Context.User?.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value;
@@ -76,9 +76,9 @@ namespace Wearable_Device.Hubs
             await Clients.Caller.SendAsync("Joined", $"Supervisor_{supervisorId}");
         }
 
-        /// <summary>
+ 
         /// ãÛÇÏÑÉ Group ãÚíä
-        /// </summary>
+ 
         public async Task LeaveGroup(string groupName)
         {
             await Groups.RemoveFromGroupAsync(Context.ConnectionId, groupName);

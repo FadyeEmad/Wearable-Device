@@ -28,9 +28,7 @@ namespace Wearable_Device.Controllers
             _mapper = mapper;
         }
 
-        /// <summary>
         /// Get patient information
-        /// </summary>
         [HttpGet("{id}")]
         public async Task<IActionResult> GetPatient(int id)
         {
@@ -78,9 +76,9 @@ namespace Wearable_Device.Controllers
             return Ok(patientDto);
         }
 
-        /// <summary>
+        /// 
         /// Get patient's doctor information
-        /// </summary>
+ 
         [HttpGet("{id}/doctor")]
         public async Task<IActionResult> GetPatientDoctor(int id)
         {
@@ -109,9 +107,9 @@ namespace Wearable_Device.Controllers
             return Ok(doctorDto);
         }
 
-        /// <summary>
+ 
         /// Get patient sensor readings with optional date range
-        /// </summary>
+ 
         [HttpGet("{id}/readings")]
         public async Task<IActionResult> GetPatientReadings(
             int id, 
@@ -172,9 +170,8 @@ namespace Wearable_Device.Controllers
             });
         }
 
-        /// <summary>
         /// Get latest reading for each sensor
-        /// </summary>
+ 
         [HttpGet("{id}/latest-readings")]
         public async Task<IActionResult> GetLatestReadings(int id)
         {
@@ -243,9 +240,9 @@ namespace Wearable_Device.Controllers
             });
         }
 
-        /// <summary>
+ 
         /// Get patient alerts
-        /// </summary>
+ 
         [HttpGet("{id}/alerts")]
         public async Task<IActionResult> GetPatientAlerts(
             int id, 
@@ -290,9 +287,9 @@ namespace Wearable_Device.Controllers
             });
         }
 
-        /// <summary>
+ 
         /// Get patient device information
-        /// </summary>
+ 
         [HttpGet("{id}/device")]
         public async Task<IActionResult> GetPatientDevice(int id)
         {
@@ -337,9 +334,9 @@ namespace Wearable_Device.Controllers
             return Ok(deviceDto);
         }
 
-        /// <summary>
+ 
         /// Get patient statistics
-        /// </summary>
+ 
         [HttpGet("{id}/stats")]
         public async Task<IActionResult> GetPatientStats(int id)
         {

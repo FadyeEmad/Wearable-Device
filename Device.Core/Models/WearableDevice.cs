@@ -12,7 +12,6 @@ namespace Device.Core.Models
         public string DeviceSerial { get; set; }
         public int PatientId { get; set; }
         public Patient Patient { get; set; }
-
         public ICollection<Sensor> Sensors { get; set; } = new HashSet<Sensor>();
     }
 }

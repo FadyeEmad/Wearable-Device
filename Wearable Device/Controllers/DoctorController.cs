@@ -28,9 +28,9 @@ namespace Wearable_Device.Controllers
             _mapper = mapper;
         }
 
-        /// <summary>
+ 
         /// Get doctor information
-        /// </summary>
+ 
         [HttpGet("{id}")]
         public async Task<IActionResult> GetDoctor(int id)
         {
@@ -61,9 +61,9 @@ namespace Wearable_Device.Controllers
             return Ok(doctorDto);
         }
 
-        /// <summary>
+ 
         /// Get list of doctor's patients
-        /// </summary>
+ 
         [HttpGet("{id}/patients")]
         public async Task<IActionResult> GetDoctorPatients(int id)
         {
@@ -114,9 +114,9 @@ namespace Wearable_Device.Controllers
             });
         }
 
-        /// <summary>
+ 
         /// Get specific patient's readings
-        /// </summary>
+ 
         [HttpGet("{doctorId}/patients/{patientId}/readings")]
         public async Task<IActionResult> GetPatientReadings(
             int doctorId, 
@@ -179,9 +179,9 @@ namespace Wearable_Device.Controllers
             });
         }
 
-        /// <summary>
+ 
         /// Get specific patient's alerts
-        /// </summary>
+ 
         [HttpGet("{doctorId}/patients/{patientId}/alerts")]
         public async Task<IActionResult> GetPatientAlerts(
             int doctorId, 
@@ -227,9 +227,9 @@ namespace Wearable_Device.Controllers
             });
         }
 
-        /// <summary>
+ 
         /// Get all alerts for all doctor's patients
-        /// </summary>
+ 
         [HttpGet("{id}/all-alerts")]
         public async Task<IActionResult> GetAllPatientsAlerts(
             int id, 
@@ -290,9 +290,9 @@ namespace Wearable_Device.Controllers
             });
         }
 
-        /// <summary>
+ 
         /// Get doctor statistics
-        /// </summary>
+ 
         [HttpGet("{id}/stats")]
         public async Task<IActionResult> GetDoctorStats(int id)
         {
@@ -334,9 +334,9 @@ namespace Wearable_Device.Controllers
             return Ok(stats);
         }
 
-        /// <summary>
+ 
         /// Get patients requiring immediate attention
-        /// </summary>
+ 
         [HttpGet("{id}/priority-patients")]
         public async Task<IActionResult> GetPriorityPatients(int id, [FromQuery] int alertThreshold = 3)
         {

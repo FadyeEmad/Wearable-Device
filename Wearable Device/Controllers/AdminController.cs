@@ -24,9 +24,9 @@ namespace Wearable_Device.Controllers
 
         #region User Management
 
-        /// <summary>
+ 
         /// Get all users pending approval
-        /// </summary>
+ 
         [HttpGet("users/pending")]
         public async Task<IActionResult> GetPendingUsers()
         {
@@ -56,9 +56,9 @@ namespace Wearable_Device.Controllers
             });
         }
 
-        /// <summary>
+ 
         /// Get all users with optional role filter
-        /// </summary>
+ 
         [HttpGet("users")]
         public async Task<IActionResult> GetAllUsers([FromQuery] string role = null)
         {
@@ -97,9 +97,9 @@ namespace Wearable_Device.Controllers
             });
         }
 
-        /// <summary>
+ 
         /// Approve a pending user account
-        /// </summary>
+ 
         [HttpPost("users/approve/{id}")]
         public async Task<IActionResult> ApproveUser(int id)
         {
@@ -133,9 +133,9 @@ namespace Wearable_Device.Controllers
             });
         }
 
-        /// <summary>
+ 
         /// Reject and delete a pending user
-        /// </summary>
+ 
         [HttpDelete("users/reject/{id}")]
         public async Task<IActionResult> RejectUser(int id)
         {
@@ -156,9 +156,9 @@ namespace Wearable_Device.Controllers
             return Ok(new { message = $"User '{username}' ({email}) rejected and deleted successfully" });
         }
 
-        /// <summary>
+ 
         /// Create a new user (auto-approved)
-        /// </summary>
+ 
         [HttpPost("users")]
         public async Task<IActionResult> CreateUser([FromBody] CreateUserDto request)
         {
@@ -202,9 +202,9 @@ namespace Wearable_Device.Controllers
             });
         }
 
-        /// <summary>
+ 
         /// Update user role
-        /// </summary>
+ 
         [HttpPut("users/{id}/role")]
         public async Task<IActionResult> UpdateUserRole(int id, [FromBody] string Role)
         {
@@ -229,9 +229,9 @@ namespace Wearable_Device.Controllers
             return Ok(new { message = "User role updated successfully", newRole = user.Role });
         }
 
-        /// <summary>
+ 
         /// Delete a user
-        /// </summary>
+ 
         [HttpDelete("users/{id}")]
         public async Task<IActionResult> DeleteUser(int id)
         {
@@ -255,9 +255,9 @@ namespace Wearable_Device.Controllers
             return Ok(new { message = $"User '{username}' deleted successfully" });
         }
 
-        /// <summary>
+ 
         /// Deactivate a user account
-        /// </summary>
+ 
         [HttpPut("users/{id}/deactivate")]
         public async Task<IActionResult> DeactivateUser(int id)
         {
@@ -285,9 +285,9 @@ namespace Wearable_Device.Controllers
             return Ok(new { message = "User deactivated successfully" });
         }
 
-        /// <summary>
+ 
         /// Activate a user account
-        /// </summary>
+ 
         [HttpPut("users/{id}/activate")]
         public async Task<IActionResult> ActivateUser(int id)
         {
@@ -314,9 +314,9 @@ namespace Wearable_Device.Controllers
 
         #region Sensor Management
 
-        /// <summary>
+ 
         /// Get all sensors in the system
-        /// </summary>
+ 
         [HttpGet("sensors")]
         public async Task<IActionResult> GetAllSensors()
         {
@@ -359,12 +359,12 @@ namespace Wearable_Device.Controllers
             });
         }
 
-        /// <summary>
+ 
         /// Create a new sensor.
         /// ConfigurationProfile يتحدد تلقائياً على أساس عمر المريض:
         /// عمر أقل من 60 → Standard Adult Profile (Id=1)
         /// عمر 60 فأكثر → Elderly Profile (Id=2)
-        /// </summary>
+ 
         [HttpPost("sensors")]
         public async Task<IActionResult> CreateSensor([FromBody] SensorDto request)
         {
@@ -434,9 +434,9 @@ namespace Wearable_Device.Controllers
             });
         }
 
-        /// <summary>
+ 
         /// Update sensor details
-        /// </summary>
+ 
         [HttpPut("sensors/{id}")]
         public async Task<IActionResult> UpdateSensor(int id, [FromBody] SensorDto request)
         {
@@ -483,9 +483,9 @@ namespace Wearable_Device.Controllers
             return Ok(new { message = "Sensor updated successfully" });
         }
 
-        /// <summary>
+ 
         /// Delete a sensor
-        /// </summary>
+ 
         [HttpDelete("sensors/{id}")]
         public async Task<IActionResult> DeleteSensor(int id)
         {
@@ -506,9 +506,9 @@ namespace Wearable_Device.Controllers
 
         #region System Statistics
 
-        /// <summary>
+ 
         /// Get comprehensive system statistics
-        /// </summary>
+ 
         [HttpGet("stats")]
         public async Task<IActionResult> GetSystemStats()
         {
@@ -568,9 +568,9 @@ namespace Wearable_Device.Controllers
             return Ok(stats);
         }
 
-        /// <summary>
+ 
         /// Get recent system activity
-        /// </summary>
+ 
         [HttpGet("activity")]
         public async Task<IActionResult> GetRecentActivity([FromQuery] int limit = 50)
         {
@@ -630,9 +630,9 @@ namespace Wearable_Device.Controllers
             });
         }
 
-        /// <summary>
+ 
         /// Get critical alerts requiring attention
-        /// </summary>
+ 
         [HttpGet("critical-alerts")]
         public async Task<IActionResult> GetCriticalAlerts([FromQuery] int hours = 24)
         {

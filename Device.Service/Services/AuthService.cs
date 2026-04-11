@@ -1,3 +1,4 @@
+using Device.Core.Auth_Dtos;
 using Device.Core.Models;
 using Device.Core.Services;
 using Device.Core.Settings;

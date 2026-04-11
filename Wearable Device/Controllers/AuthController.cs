@@ -1,3 +1,4 @@
+using Device.Core.Auth_Dtos;
 using Device.Core.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -17,9 +18,9 @@ namespace Wearable_Device.Controllers
             _authService = authService;
         }
         
-        /// <summary>
+ 
         /// Register a new user (requires admin approval)
-        /// </summary>
+ 
         /// <param name="request">Registration details</param>
         /// <returns>Registration result</returns>
         [HttpPost("register")]
@@ -36,9 +37,9 @@ namespace Wearable_Device.Controllers
             return Ok(result);
         }
         
-        /// <summary>
+ 
         /// Login with email and password
-        /// </summary>
+ 
         /// <param name="request">Login credentials</param>
         /// <returns>JWT tokens if successful</returns>
         [HttpPost("login")]
@@ -55,9 +56,9 @@ namespace Wearable_Device.Controllers
             return Ok(result);
         }
         
-        /// <summary>
+ 
         /// Refresh access token using refresh token
-        /// </summary>
+ 
         /// <param name="request">Refresh token</param>
         /// <returns>New JWT tokens</returns>
         [HttpPost("refresh")]
@@ -74,9 +75,9 @@ namespace Wearable_Device.Controllers
             return Ok(result);
         }
         
-        /// <summary>
+ 
         /// Revoke refresh token (logout)
-        /// </summary>
+ 
         /// <param name="request">Refresh token to revoke</param>
         /// <returns>Success status</returns>
         [HttpPost("revoke")]
@@ -94,9 +95,9 @@ namespace Wearable_Device.Controllers
             return Ok(new { message = "Token revoked successfully. You have been logged out." });
         }
         
-        /// <summary>
+ 
         /// Get current authenticated user information
-        /// </summary>
+ 
         /// <returns>Current user details</returns>
         [HttpGet("me")]
         [Authorize]

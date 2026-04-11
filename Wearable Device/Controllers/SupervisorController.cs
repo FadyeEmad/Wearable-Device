@@ -28,9 +28,9 @@ namespace Wearable_Device.Controllers
             _mapper = mapper;
         }
 
-        /// <summary>
+ 
         /// Get supervisor information
-        /// </summary>
+ 
         [HttpGet("{id}")]
         public async Task<IActionResult> GetSupervisor(int id)
         {
@@ -65,9 +65,9 @@ namespace Wearable_Device.Controllers
             return Ok(supervisorDto);
         }
 
-        /// <summary>
+ 
         /// Get supervised patient information
-        /// </summary>
+ 
         [HttpGet("{id}/patient")]
         public async Task<IActionResult> GetSupervisedPatient(int id)
         {
@@ -131,9 +131,9 @@ namespace Wearable_Device.Controllers
             return Ok(patientDto);
         }
 
-        /// <summary>
+ 
         /// Get supervised patient's sensor readings
-        /// </summary>
+ 
         [HttpGet("{id}/patient-readings")]
         public async Task<IActionResult> GetPatientReadings(
             int id, 
@@ -196,9 +196,9 @@ namespace Wearable_Device.Controllers
             });
         }
 
-        /// <summary>
+ 
         /// Get supervised patient's alerts
-        /// </summary>
+ 
         [HttpGet("{id}/patient-alerts")]
         public async Task<IActionResult> GetPatientAlerts(
             int id, 
@@ -255,9 +255,9 @@ namespace Wearable_Device.Controllers
             });
         }
 
-        /// <summary>
+ 
         /// Get latest reading for each sensor of supervised patient
-        /// </summary>
+ 
         [HttpGet("{id}/patient-latest-readings")]
         public async Task<IActionResult> GetPatientLatestReadings(int id)
         {
@@ -333,9 +333,9 @@ namespace Wearable_Device.Controllers
             });
         }
 
-        /// <summary>
+ 
         /// Get supervised patient statistics
-        /// </summary>
+ 
         [HttpGet("{id}/patient-stats")]
         public async Task<IActionResult> GetPatientStats(int id)
         {
