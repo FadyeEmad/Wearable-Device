@@ -1,8 +1,8 @@
 # 🏥 Wearable Device Medical Monitoring System
 
-## 📋 **نظرة عامة:**
+## 📋 **Overview:**
 
-نظام متكامل لمراقبة الأجهزة الطبية القابلة للارتداء مع:
+An integrated system for monitoring wearable medical devices with:
 - 🔐 JWT Authentication & Authorization
 - 📡 MQTT Real-time Data Reception
 - 🚨 Alert System
@@ -13,8 +13,7 @@
 
 ---
 
-## 🏗️ **البنية المعمارية:**
-
+## 🏗️ **Architectural Structure:**
 ```
 Wearable Device/
 ├── Device.Core/              # Domain Layer
