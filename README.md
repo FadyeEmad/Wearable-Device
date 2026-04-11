@@ -16,26 +16,26 @@ An integrated system for monitoring wearable medical devices with:
 ## 🏗️ **Architectural Structure:**
 ```
 Wearable Device/
-├── Device.Core/              # Domain Layer
-│   ├── Models/              # Entities (Patient, Doctor, Sensor, User, etc.)
-│   ├── Services/            # Service Interfaces
-│   ├── Settings/            # Configuration Classes
-│   └── Repositories/        # Repository Interfaces
+├── Device.Core/              
+│   ├── Models/              
+│   ├── Services/            
+│   ├── Settings/            
+│   └── Repositories/      
 │
-├── Device.Repository/        # Data Access Layer
+├── Device.Repository/        
 │   ├── Data/
 │   │   ├── DeviceDbcontext.cs
 │   │   ├── Configurations/
 │   │   └── Migrations/
 │   └── GenericRepository.cs
 │
-├── Device.Service/          # Business Logic Layer
+├── Device.Service/          
 │   └── Services/
 │       ├── AuthService.cs
 │       ├── TokenService.cs
 │       └── AlertService.cs
 │
-└── Wearable Device/         # API Layer
+└── Wearable Device/         
     ├── Controllers/
     │   ├── AuthController.cs
     │   ├── AdminController.cs
@@ -51,7 +51,7 @@ Wearable Device/
     ├── Hubs/
     │   └── SensorReadingHub.cs
     │
-    ├── wwwroot/             # Frontend Dashboards
+    ├── wwwroot/             
     │   ├── patient-dashboard.html
     │   ├── doctor-dashboard.html
     │   └── supervisor-dashboard.html
